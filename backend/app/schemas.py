@@ -10,12 +10,21 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from app.models import (
     AnnouncementScope,
     AttendanceStatus,
+    AwardGrantMode,
+    AwardTriggerSource,
+    ChallengeProofType,
+    ChallengeStatus,
     CompanyStatus,
+    EvaluationPeriod,
+    GoalPeriod,
+    GoalScope,
     NotificationCategory,
     PermissionType,
     RequestStatus,
     SupportStatus,
     UserRole,
+    WellnessDataSource,
+    WellnessMetricType,
 )
 
 
@@ -354,3 +363,191 @@ class AuditLogOut(ORMModel):
     details: dict
     ip_address: str | None
     created_at: datetime
+
+
+# --- Phase C: Wellness, Challenges & Awards ---
+class WellnessGoalCreate(BaseModel):
+    scope: GoalScope = GoalScope.COMPANY
+    target_department_id: uuid.UUID | None = None
+    target_employee_id: uuid.UUID | None = None
+    metric_type: WellnessMetricType
+    title: str = Field(min_length=2, max_length=120)
+    target_value: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+    unit: str = Field(min_length=1, max_length=30)
+    period: GoalPeriod = GoalPeriod.DAILY
+    window_start: time | None = None
+    window_end: time | None = None
+    effective_from: date | None = None
+    effective_to: date | None = None
+
+
+class WellnessGoalUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=2, max_length=120)
+    target_value: Decimal | None = Field(default=None, gt=0, max_digits=10, decimal_places=2)
+    unit: str | None = Field(default=None, min_length=1, max_length=30)
+    window_start: time | None = None
+    window_end: time | None = None
+    is_active: bool | None = None
+    effective_to: date | None = None
+
+
+class WellnessGoalOut(ORMModel):
+    id: uuid.UUID
+    company_id: uuid.UUID | None
+    is_global_template: bool
+    scope: GoalScope
+    target_department_id: uuid.UUID | None
+    target_employee_id: uuid.UUID | None
+    metric_type: WellnessMetricType
+    title: str
+    target_value: Decimal
+    unit: str
+    period: GoalPeriod
+    window_start: time | None
+    window_end: time | None
+    is_active: bool
+    effective_from: date
+    effective_to: date | None
+
+
+class WellnessEntryCreate(BaseModel):
+    metric_type: WellnessMetricType
+    value: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
+    unit: str = Field(min_length=1, max_length=30)
+    data_source: WellnessDataSource = WellnessDataSource.MANUAL
+    entry_date: date | None = None
+    external_sync_id: str | None = Field(default=None, max_length=128)
+    notes: str | None = Field(default=None, max_length=500)
+
+
+class WellnessEntryOut(ORMModel):
+    id: uuid.UUID
+    company_id: uuid.UUID
+    employee_id: uuid.UUID
+    goal_id: uuid.UUID | None
+    metric_type: WellnessMetricType
+    entry_date: date
+    recorded_at: datetime
+    value: Decimal
+    unit: str
+    data_source: WellnessDataSource
+    external_sync_id: str | None
+    target_snapshot: Decimal | None
+    notes: str | None
+
+
+class ChallengeTaskCreate(BaseModel):
+    day_number: int = Field(gt=0)
+    title: str = Field(min_length=2, max_length=160)
+    description: str = ""
+    proof_type: ChallengeProofType = ChallengeProofType.CHECKBOX
+    target_config: dict = Field(default_factory=dict)
+    reward_rules: dict = Field(default_factory=dict)
+
+
+class ChallengeCreate(BaseModel):
+    title: str = Field(min_length=2, max_length=160)
+    description: str = ""
+    duration_days: int = Field(gt=0)
+    start_date: date
+    end_date: date
+    status: ChallengeStatus = ChallengeStatus.ACTIVE
+    tasks: list[ChallengeTaskCreate] = Field(default_factory=list)
+
+
+class ChallengeOut(ORMModel):
+    id: uuid.UUID
+    company_id: uuid.UUID | None
+    is_global_template: bool
+    title: str
+    description: str
+    duration_days: int
+    start_date: date
+    end_date: date
+    status: ChallengeStatus
+
+
+class AwardTierCreate(BaseModel):
+    code: str = Field(min_length=2, max_length=40)
+    name: str = Field(min_length=2, max_length=80)
+    rank_order: int = Field(default=1, ge=1)
+    min_points_required: int = Field(default=0, ge=0)
+    badge_color: str = "#94A3B8"
+    icon_key: str = "silver-coin"
+
+
+class AwardTierOut(ORMModel):
+    id: uuid.UUID
+    company_id: uuid.UUID | None
+    is_global_template: bool
+    code: str
+    name: str
+    rank_order: int
+    min_points_required: int
+    badge_color: str
+    icon_key: str
+
+
+class AwardRuleCreate(BaseModel):
+    tier_id: uuid.UUID
+    name: str = Field(min_length=2, max_length=150)
+    description: str = ""
+    trigger_source: AwardTriggerSource
+    evaluation_period: EvaluationPeriod = EvaluationPeriod.DAILY
+    target_scope: GoalScope = GoalScope.INDIVIDUAL
+    threshold_config: dict = Field(default_factory=dict)
+    points_value: int = Field(default=10, ge=0)
+    reward_benefit_text: str | None = Field(default=None, max_length=300)
+    auto_grant: bool = True
+
+
+class AwardRuleUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=150)
+    description: str | None = None
+    threshold_config: dict | None = None
+    points_value: int | None = Field(default=None, ge=0)
+    reward_benefit_text: str | None = Field(default=None, max_length=300)
+    auto_grant: bool | None = None
+    is_active: bool | None = None
+
+
+class AwardRuleOut(ORMModel):
+    id: uuid.UUID
+    company_id: uuid.UUID | None
+    is_global_template: bool
+    tier_id: uuid.UUID
+    name: str
+    description: str
+    trigger_source: AwardTriggerSource
+    evaluation_period: EvaluationPeriod
+    target_scope: GoalScope
+    threshold_config: dict
+    points_value: int
+    reward_benefit_text: str | None
+    auto_grant: bool
+    is_active: bool
+
+
+class AwardGrantOut(ORMModel):
+    id: uuid.UUID
+    company_id: uuid.UUID
+    employee_id: uuid.UUID
+    tier_id: uuid.UUID
+    rule_id: uuid.UUID | None
+    evaluation_period_key: str
+    grant_mode: AwardGrantMode
+    granted_by: uuid.UUID | None
+    points_awarded: int
+    reward_benefit_snapshot: str | None
+    reason: str | None
+    granted_at: datetime
+
+
+class ManualAwardGrantRequest(BaseModel):
+    tier_id: uuid.UUID
+    target_scope: GoalScope = GoalScope.INDIVIDUAL
+    employee_id: uuid.UUID | None = None
+    department_id: uuid.UUID | None = None
+    points_awarded: int = Field(default=25, ge=0)
+    reward_benefit_snapshot: str | None = Field(default=None, max_length=300)
+    reason: str = Field(min_length=2, max_length=500)

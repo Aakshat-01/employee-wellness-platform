@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import settings
-from app.routers import admin_platform, attendance_leave, auth, hr
+from app.routers import admin_platform, attendance_leave, auth, awards_reports, hr, wellness
 
 
 def create_app() -> FastAPI:
@@ -57,6 +57,8 @@ def create_app() -> FastAPI:
     app.include_router(admin_platform.router, prefix=prefix)
     app.include_router(hr.router, prefix=prefix)
     app.include_router(attendance_leave.router, prefix=prefix)
+    app.include_router(wellness.router, prefix=prefix)
+    app.include_router(awards_reports.router, prefix=prefix)
     return app
 
 

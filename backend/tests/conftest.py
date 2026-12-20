@@ -27,7 +27,8 @@ if not settings.TEST_DATABASE_URL:
 if not settings.TEST_DATABASE_URL.startswith("postgresql"):
     raise RuntimeError("TEST_DATABASE_URL must be a PostgreSQL connection string")
 
-test_engine = create_engine(settings.TEST_DATABASE_URL, pool_pre_ping=True, pool_recycle=300)
+connect_args = {"prepare_threshold": None} if "+psycopg" in settings.TEST_DATABASE_URL else {}
+test_engine = create_engine(settings.TEST_DATABASE_URL, pool_pre_ping=True, pool_recycle=300, connect_args=connect_args)
 TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=test_engine, expire_on_commit=False)
 
 

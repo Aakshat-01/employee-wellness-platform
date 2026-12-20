@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import (
     AuditLog,
+    AwardRule,
+    AwardTier,
     Company,
     CompanyStatus,
     LeaveBalance,
@@ -18,9 +20,13 @@ from app.models import (
     SubscriptionPlan,
     User,
     UserRole,
+    WellnessGoal,
 )
 from app.schemas import (
     AuditLogOut,
+    AwardRuleCreate,
+    AwardRuleOut,
+    AwardTierOut,
     CompanyOnboardRequest,
     CompanyOut,
     CompanyUpdateRequest,
@@ -28,6 +34,8 @@ from app.schemas import (
     PlanCreate,
     PlanOut,
     PlanUpdate,
+    WellnessGoalCreate,
+    WellnessGoalOut,
     build_paginated,
 )
 from app.security import AppError, hash_password, record_audit_log, require_super_admin
@@ -286,6 +294,99 @@ def update_plan(
     db.commit()
     db.refresh(plan)
     return plan
+
+
+@router.get("/templates/wellness", response_model=list[WellnessGoalOut])
+def list_global_wellness_templates(db: Session = Depends(get_db)):
+    return db.scalars(select(WellnessGoal).where(WellnessGoal.is_global_template.is_(True))).all()
+
+
+@router.post("/templates/wellness", response_model=WellnessGoalOut, status_code=status.HTTP_201_CREATED)
+def create_global_wellness_template(
+    payload: WellnessGoalCreate,
+    request: Request,
+    admin_user: User = Depends(require_super_admin),
+    db: Session = Depends(get_db),
+):
+    from datetime import date as _date
+
+    tmpl = WellnessGoal(
+        company_id=None,
+        is_global_template=True,
+        scope=payload.scope,
+        metric_type=payload.metric_type,
+        title=payload.title,
+        target_value=payload.target_value,
+        unit=payload.unit,
+        period=payload.period,
+        window_start=payload.window_start,
+        window_end=payload.window_end,
+        effective_from=payload.effective_from or _date.today(),
+    )
+    db.add(tmpl)
+    db.flush()
+    record_audit_log(
+        db,
+        actor=admin_user,
+        action="GLOBAL_WELLNESS_TEMPLATE_CREATED",
+        entity_type="WellnessGoal",
+        entity_id=tmpl.id,
+        details={"metric": tmpl.metric_type.value},
+        request=request,
+    )
+    db.commit()
+    db.refresh(tmpl)
+    return tmpl
+
+
+@router.get("/templates/awards")
+def list_global_award_templates(db: Session = Depends(get_db)):
+    tiers = db.scalars(select(AwardTier).where(AwardTier.is_global_template.is_(True)).order_by(AwardTier.rank_order)).all()
+    rules = db.scalars(select(AwardRule).where(AwardRule.is_global_template.is_(True))).all()
+    return {
+        "tiers": [AwardTierOut.model_validate(t) for t in tiers],
+        "rules": [AwardRuleOut.model_validate(r) for r in rules],
+    }
+
+
+@router.post("/templates/awards", response_model=AwardRuleOut, status_code=status.HTTP_201_CREATED)
+def create_global_award_template(
+    payload: AwardRuleCreate,
+    request: Request,
+    admin_user: User = Depends(require_super_admin),
+    db: Session = Depends(get_db),
+):
+    tier = db.scalar(select(AwardTier).where(AwardTier.id == payload.tier_id, AwardTier.is_global_template.is_(True)))
+    if tier is None:
+        raise AppError(status.HTTP_404_NOT_FOUND, "TEMPLATE_TIER_NOT_FOUND", "Global template tier not found")
+    rule = AwardRule(
+        company_id=None,
+        is_global_template=True,
+        tier_id=tier.id,
+        name=payload.name,
+        description=payload.description,
+        trigger_source=payload.trigger_source,
+        evaluation_period=payload.evaluation_period,
+        target_scope=payload.target_scope,
+        threshold_config=payload.threshold_config,
+        points_value=payload.points_value,
+        reward_benefit_text=payload.reward_benefit_text,
+        auto_grant=payload.auto_grant,
+    )
+    db.add(rule)
+    db.flush()
+    record_audit_log(
+        db,
+        actor=admin_user,
+        action="GLOBAL_AWARD_TEMPLATE_CREATED",
+        entity_type="AwardRule",
+        entity_id=rule.id,
+        details={"name": rule.name},
+        request=request,
+    )
+    db.commit()
+    db.refresh(rule)
+    return rule
 
 
 @router.get("/audit-logs", response_model=PaginatedResponse)

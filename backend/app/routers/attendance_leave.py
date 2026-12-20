@@ -119,6 +119,11 @@ def check_out(
     record.working_minutes = max(0, int((now - record.check_in_at).total_seconds() // 60))
     if payload and payload.notes:
         record.notes = payload.notes
+
+    from app.services.award_engine import evaluate_employee_rules
+
+    db.flush()
+    evaluate_employee_rules(db, ctx.company_id, ctx.user, today)
     db.commit()
     db.refresh(record)
     return record

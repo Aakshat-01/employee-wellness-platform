@@ -11,10 +11,12 @@ class Base(DeclarativeBase):
     """Base class for all SQLAlchemy 2.0 ORM models."""
 
 
+_connect_args = {"prepare_threshold": None} if "+psycopg" in settings.DATABASE_URL else {}
 engine = create_engine(
     settings.DATABASE_URL,
     pool_pre_ping=True,
     pool_recycle=300,
+    connect_args=_connect_args,
 )
 
 SessionLocal = sessionmaker(
