@@ -100,7 +100,10 @@ class HealthAndRemindersService {
         endTime: now,
       );
       for (final p in sleepPoints) {
-        final mins = p.dateTo.difference(p.dateFrom).inMinutes;
+        var mins = p.dateTo.difference(p.dateFrom).inMinutes;
+        if (mins <= 0 && p.value is NumericHealthValue) {
+          mins = (p.value as NumericHealthValue).numericValue.toInt();
+        }
         if (mins > 0) sleepHours += mins / 60.0;
       }
 
