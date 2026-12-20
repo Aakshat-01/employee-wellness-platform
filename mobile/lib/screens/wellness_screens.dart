@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -188,7 +188,7 @@ class _WellnessScreenState extends State<WellnessScreen> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
-                value: metric,
+                initialValue: metric,
                 decoration: const InputDecoration(labelText: 'Metric', border: OutlineInputBorder(), isDense: true),
                 items: const [
                   DropdownMenuItem(value: 'STEPS', child: Text('Steps')),
@@ -917,7 +917,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
             else ...[
               if (task.proofType == 'PHOTO') ...[
                 DropdownButtonFormField<int>(
-                  value: _photoMealCount,
+                  initialValue: _photoMealCount,
                   decoration: const InputDecoration(
                     labelText: 'Meals Uploaded (1=Silver, 2=Gold, 3=Diamond)',
                     border: OutlineInputBorder(),
@@ -959,7 +959,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                 TextField(controller: _j3, decoration: const InputDecoration(labelText: 'Gratitude #3', border: OutlineInputBorder(), isDense: true)),
               ] else if (task.proofType == 'APPRECIATION_TAG') ...[
                 DropdownButtonFormField<String>(
-                  value: _taggedEmployeeId,
+                  initialValue: _taggedEmployeeId,
                   decoration: const InputDecoration(
                     labelText: 'Tag Colleague',
                     border: OutlineInputBorder(),

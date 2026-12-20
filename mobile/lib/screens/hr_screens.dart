@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../api_client.dart';
 import '../models.dart';
 import '../widgets.dart';
@@ -523,7 +523,8 @@ class _LeaveScreenState extends State<LeaveScreen> {
                     const Text('Apply for Leave', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
-                      value: _selectedLeaveTypeId,
+                      key: ValueKey(_selectedLeaveTypeId),
+                      initialValue: _selectedLeaveTypeId,
                       decoration: const InputDecoration(
                         labelText: 'Leave Type',
                         border: OutlineInputBorder(),
@@ -771,7 +772,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
                     const Text('New Permission Request', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
-                      value: _type,
+                      initialValue: _type,
                       decoration: const InputDecoration(
                         labelText: 'Permission Type',
                         border: OutlineInputBorder(),
