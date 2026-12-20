@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee Management & Wellness Platform — Interactive Design Prototype (Phase A)</title>
+  <style>
+    :root {
+      --bg-canvas: #F6F8F9;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F0F4F5;
+      --bg-dark-header: #0D2329;
+      --border: #DCE3E6;
+      --border-strong: #BAC6CC;
+      --text-primary: #111C21;
+      --text-secondary: #475962;
+      --text-muted: #6E8089;
+      --brand: #0F766E;
+      --brand-hover: #115E59;
+      --brand-tint: #E6F4F2;
+      --admin: #1E3A4C;
+      --admin-tint: #EBF1F5;
+      --success-text: #15803D;
+      --success-bg: #ECFDF3;
+      --success-border: #BBF7D0;
+      --warning-text: #B45309;
+      --warning-bg: #FEF3C7;
+      --warning-border: #FDE68A;
+      --danger-text: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --info-text: #0369A1;
+      --info-bg: #E0F2FE;
+      --info-border: #7DD3FC;
+      --font-sans: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 20px;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: 13px; }
+    .mono { font-family: var(--font-mono); }
+
+    /* Top Prototype Control Bar */
+    .proto-bar {
+      position: sticky; top: 0; z-index: 50;
+      background: #111C21; color: #FFFFFF;
+      border-bottom: 1px solid #23333B;
+      padding: 10px 16px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    }
+    .proto-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
+    .proto-tag { background: #1E3A4C; color: #BAE6FD; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+    .proto-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .proto-label { font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.04em; margin-right: 4px; }
+    .proto-btn {
+      border: 1px solid #33464F; background: #1B2A32; color: #E2E8EA;
+      padding: 6px 11px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 12px;
+    }
+    .proto-btn:hover { background: #263A44; }
+    .proto-btn.active { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    .proto-btn.admin-active { background: #0369A1; border-color: #0369A1; color: #FFFFFF; }
+
+    /* Stage Wrapper */
+    .stage { max-width: 1440px; margin: 18px auto; padding: 0 16px 40px; }
+    .stage-note {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap;
+      justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-secondary);
+    }
+
+    /* Shared HR UI Primitives */
+    .card {
+      background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 16px; box-shadow: 0 1px 2px rgba(17,28,33,0.04);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .card-title { font-size: 15px; font-weight: 600; margin: 0; }
+    .muted { color: var(--text-muted); font-size: 12px; }
+    .sec-text { color: var(--text-secondary); font-size: 13px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border-radius: 6px; padding: 8px 13px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-primary);
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-subtle); }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    .btn-primary:hover:not(:disabled) { background: var(--brand-hover); }
+    .btn-admin { background: var(--admin); border-color: var(--admin); color: #FFFFFF; }
+    .btn-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+      border-radius: 999px; font-size: 11px; font-weight: 600; border: 1px solid transparent; white-space: nowrap;
+    }
+    .b-success { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
+    .b-warn { background: var(--warning-bg); color: var(--warning-text); border-color: var(--warning-border); }
+    .b-danger { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+    .b-neutral { background: var(--bg-subtle); color: var(--text-secondary); border-color: var(--border); }
+    .b-auto { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
+    .b-manual { background: #F1F5F7; color: #475962; border-color: #CBD5E1; }
+    .b-silver { background: #E2E8F0; color: #334155; border-color: #94A3B8; }
+    .b-gold { background: #FDE68A; color: #92400E; border-color: #D97706; }
+    .b-diamond { background: #CFFAFE; color: #0E7490; border-color: #06B6D4; }
+
+    .input, .select, .textarea {
+      width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border-strong);
+      background: #FFFFFF; color: var(--text-primary);
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+    .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+
+    .banner {
+      padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 1px solid;
+    }
+    .banner-success { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
+    .banner-error { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+    .banner-info { background: var(--info-bg); border-color: var(--info-border); color: var(--info-text); }
+
+    /* Skeleton & Empty States */
+    .skeleton {
+      height: 14px; border-radius: 4px; background: #E4EAED; margin-bottom: 8px;
+      animation: pulse 1.3s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .empty-box {
+      text-align: center; padding: 32px 16px; border: 1px dashed var(--border-strong);
+      border-radius: 10px; background: var(--bg-subtle); color: var(--text-secondary);
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; background: #FFFFFF; }
+    th {
+      text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--text-muted); background: var(--bg-subtle); padding: 10px 12px; border-bottom: 1px solid var(--border);
+    }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #F9FBFC; }
+
+    /* Mobile Frame (Flutter Preview) */
+    .mobile-stage { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+    .phone-frame {
+      width: 390px; max-width: 100%; height: 790px; background: var(--bg-canvas);
+      border: 8px solid #1E293B; border-radius: 28px; overflow: hidden;
+      display: flex; flex-direction: column; box-shadow: 0 12px 32px rgba(17,28,33,0.14);
+    }
+    .phone-status {
+      background: var(--bg-dark-header); color: #FFFFFF; padding: 8px 16px;
+      display: flex; justify-content: space-between; font-size: 11px; font-weight: 600;
+    }
+    .phone-scroll { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .phone-nav {
+      background: #FFFFFF; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+    }
+    .phone-nav button {
+      border: none; background: transparent; cursor: pointer; padding: 4px 2px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 10px; font-weight: 600; color: var(--text-muted);
+    }
+    .phone-nav button.active { color: var(--brand); }
+
+    .mobile-screen-index { width: 320px; max-width: 100%; }
+    .screen-pill-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .screen-pill {
+      padding: 5px 9px; border-radius: 6px; border: 1px solid var(--border); background: #FFFFFF;
+      font-size: 12px; cursor: pointer; color: var(--text-secondary); font-weight: 500;
+    }
+    .screen-pill.active { background: var(--brand-tint); border-color: var(--brand); color: var(--brand); font-weight: 600; }
+
+    /* Reference Page 9 Wellness Rows */
+    .date-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .date-day {
+      text-align: center; padding: 6px 4px; border-radius: 8px; border: 1px solid var(--border);
+      background: #FFFFFF; font-size: 11px; cursor: pointer;
+    }
+    .date-day.active { background: var(--brand); color: #FFFFFF; border-color: var(--brand); font-weight: 700; }
+    .goal-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #FFFFFF;
+    }
+    .goal-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .goal-icon {
+      width: 34px; height: 34px; border-radius: 8px; background: var(--brand-tint); color: var(--brand);
+      display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
+    }
+    .ring-wrap { position: relative; width: 42px; height: 42px; flex-shrink: 0; }
+    .ring-wrap svg { transform: rotate(-90deg); }
+    .ring-label {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; color: var(--text-primary);
+    }
+
+    /* Challenge Podium */
+    .podium { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; align-items: end; margin: 10px 0; }
+    .podium-col { text-align: center; border: 1px solid var(--border); border-radius: 8px; padding: 8px 4px; background: #FFFFFF; }
+    .podium-col.first { border-color: #D97706; background: #FFFBEB; padding-top: 14px; }
+    .day-strip { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .day-chip {
+      flex-shrink: 0; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: #FFFFFF; font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .day-chip.active { background: var(--brand); color: #FFFFFF; border-color: var(--brand); }
+
+    /* Web Portal Frame */
+    .web-frame {
+      margin: 0 auto; border: 1px solid var(--border-strong); border-radius: 12px;
+      background: var(--bg-canvas); overflow: hidden; box-shadow: 0 4px 16px rgba(17,28,33,0.06);
+      transition: max-width 0.2s ease;
+    }
+    .web-frame.vp-desktop { max-width: 100%; }
+    .web-frame.vp-tablet { max-width: 860px; }
+    .web-frame.vp-mobile { max-width: 410px; }
+
+    .web-shell { display: grid; grid-template-columns: 230px 1fr; min-height: 680px; }
+    .web-frame.vp-mobile .web-shell { grid-template-columns: 1fr; }
+    .web-sidebar {
+      background: #FFFFFF; border-right: 1px solid var(--border); padding: 14px 10px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .web-frame.vp-mobile .web-sidebar {
+      flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--border);
+    }
+    .nav-item {
+      text-align: left; border: none; background: transparent; padding: 9px 11px; border-radius: 6px;
+      font-weight: 500; color: var(--text-secondary); cursor: pointer; white-space: nowrap;
+    }
+    .nav-item:hover { background: var(--bg-subtle); }
+    .nav-item.active { background: var(--brand-tint); color: var(--brand); font-weight: 600; }
+    .nav-item.admin-nav.active { background: var(--admin-tint); color: var(--admin); }
+
+    .web-main { display: flex; flex-direction: column; min-width: 0; }
+    .web-topbar {
+      background: #FFFFFF; border-bottom: 1px solid var(--border); padding: 12px 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .web-topbar.admin-bar { background: var(--admin); color: #FFFFFF; }
+    .web-content { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .web-frame.vp-tablet .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .web-frame.vp-mobile .kpi-grid { grid-template-columns: 1fr; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .web-frame.vp-mobile .two-col { grid-template-columns: 1fr; }
+    .kpi-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+<div class="proto-bar">
+  <div class="proto-title">
+    <svg width="24" height="24" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="10" fill="#0F766E"/><path d="M11 21.5h5.2l2.6-6.5 4 11 2.4-4.5H29" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>Wellness & HRMS Design Prototype</span>
+    <span class="proto-tag">Phase A Design Gate (§7)</span>
+  </div>
+  <div class="proto-group">
+    <span class="proto-label">App</span>
+    <button class="proto-btn active" onclick="setApp('mobile')">1. Mobile App (12)</button>
+    <button class="proto-btn" onclick="setApp('employee')">2. Employee Portal (8)</button>
+    <button class="proto-btn" onclick="setApp('superadmin')">3. Super Admin Portal (9)</button>
+  </div>
+  <div class="proto-group">
+    <span class="proto-label">UI State</span>
+    <button class="proto-btn active" data-state="default" onclick="setUiState('default')">Normal</button>
+    <button class="proto-btn" data-state="loading" onclick="setUiState('loading')">Loading</button>
+    <button class="proto-btn" data-state="empty" onclick="setUiState('empty')">Empty</button>
+    <button class="proto-btn" data-state="success" onclick="setUiState('success')">Success</button>
+    <button class="proto-btn" data-state="error" onclick="setUiState('error')">Error</button>
+    <button class="proto-btn" data-state="disabled" onclick="setUiState('disabled')">Disabled</button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="stage-note" id="stageNote"></div>
+  <div id="appMount"></div>
+</div>
+
+<script>
+const CHALLENGE_14_DAYS = [
+  { day: 1, title: "Warm Water & Malasana", desc: "Drink warm water after waking up; Practice Malasana squat.", proof: "checkbox", tier: "Silver Coin", pts: 10 },
+  { day: 2, title: "Healthy Fat Addition", desc: "Add healthy fats to the diet (Nuts / Seeds / Ghee).", proof: "checkbox", tier: "Silver Coin", pts: 10 },
+  { day: 3, title: "Reading Habit", desc: "Read 5 pages from a self-help book.", proof: "checkbox", tier: "Silver Coin", pts: 10 },
+  { day: 4, title: "Plate Method Challenge", desc: "50% Fiber/Vegetables, 25% Protein, 25% Carbohydrates. 1 Meal=Silver, 2 Meals=Gold, 3 Meals=Diamond.", proof: "photo", tier: "Silver / Gold / Diamond", pts: 30 },
+  { day: 5, title: "Guided Breathwork", desc: "Complete the Breathwork Session available in the app.", proof: "timer", tier: "Silver Coin", pts: 10 },
+  { day: 6, title: "Plank Challenge", desc: "Duration tiers: 1 Min=Silver, 2 Min=Gold, 3 Min=Diamond.", proof: "duration", tier: "Silver / Gold / Diamond", pts: 30 },
+  { day: 7, title: "No Sugar Day", desc: "Avoid added sugar for the entire day.", proof: "checkbox", tier: "Silver Coin", pts: 10 },
+  { day: 8, title: "Gratitude Journaling", desc: "Write 3 things you are grateful for.", proof: "journal", tier: "Silver Coin", pts: 10 },
+  { day: 9, title: "Chair Exercise Challenge", desc: "Complete 3 sets of chair exercises.", proof: "checkbox", tier: "Silver Coin", pts: 10 },
+  { day: 10, title: "Post-Meal Walk", desc: "Walk for 10 minutes after every meal.", proof: "walk", tier: "Silver Coin", pts: 10 },
+  { day: 11, title: "Raw Vegetable Addition", desc: "Add raw vegetables to at least one meal.", proof: "checkbox", tier: "Silver Coin", pts: 10 },
+  { day: 12, title: "Anulom Vilom Practice", desc: "Complete guided Anulom Vilom breathing session.", proof: "timer", tier: "Silver Coin", pts: 10 },
+  { day: 13, title: "Fasting Window Challenge", desc: "16:8 reference. 12h=Silver, 14h=Gold, 16h=Diamond.", proof: "fasting", tier: "Silver / Gold / Diamond", pts: 30 },
+  { day: 14, title: "Positive Impact Day", desc: "Tag another participant and send a positive message or appreciation note.", proof: "tag", tier: "Silver Coin", pts: 15 }
+];
+
+const state = {
+  app: "mobile",
+  uiState: "default",
+  mobileScreen: "M-06",
+  portalScreen: "E-01",
+  portalRole: "HR",
+  viewport: "desktop",
+  adminScreen: "S-02",
+  challengeTab: "Goals",
+  selectedDay: 4,
+  checkedIn: true,
+  checkedOut: false,
+  checkInTime: "09:04 AM",
+  checkOutTime: null,
+  goals: {
+    scope: "Company",
+    scopeTarget: "All Employees",
+    stepsTarget: 6000,
+    stepsLogged: 4320,
+    stepsSource: "AUTO_HEALTH_CONNECT",
+    sleepTarget: 7,
+    sleepLogged: 6.8,
+    sleepSource: "AUTO_HEALTH_CONNECT",
+    waterTarget: 2500,
+    waterLogged: 1500,
+    waterSource: "MANUAL",
+    workoutTarget: 100,
+    workoutLogged: 85,
+    workoutSource: "MANUAL",
+    breakfastWindow: "04:00 - 10:30",
+    breakfastDone: true,
+    lunchWindow: "12:00 - 14:00",
+    lunchDone: false,
+    dinnerWindow: "18:00 - 21:00",
+    dinnerDone: false,
+    challengeDuration: 14
+  },
+  leaveStart: "2026-12-28",
+  leaveEnd: "2026-12-29",
+  gratitude: ["Morning sunlight walk", "Supportive engineering team", "Healthy home-cooked lunch"],
+  day14Tag: "Gayathri S E",
+  day14Note: "Thank you for leading the challenge leaderboard and encouraging everyone!",
+  day14Sent: null,
+  day4Meals: 2,
+  plankMins: 2,
+  fastingHours: 14,
+  completedDays: [1, 2, 3, 4],
+  leaves: [
+    { id: "LV-104", emp: "Ananya Rao", type: "Annual Leave", dates: "24 Dec - 26 Dec", days: 3, reason: "Family travel", status: "Pending" },
+    { id: "LV-102", emp: "Rohan Mehta", type: "Sick Leave", dates: "18 Dec", days: 1, reason: "Medical checkup", status: "Approved" }
+  ],
+  permissions: [
+    { id: "PM-42", emp: "Ananya Rao", type: "Late Arrival", when: "20 Dec, 09:30-10:15", reason: "Traffic transit", status: "Pending", history: "Submitted 20 Dec 08:40" }
+  ],
+  companies: [
+    { id: "CMP-1", name: "Apex Health Corp", slug: "apex-health", plan: "Growth", employees: 48, onboarded: "2026-10-01", status: "ACTIVE", features: { wellness: true, challenges: true, awards: true } },
+    { id: "CMP-2", name: "Vertex Logistics Ltd", slug: "vertex-logistics", plan: "Starter", employees: 22, onboarded: "2026-11-12", status: "ACTIVE", features: { wellness: true, challenges: true, awards: false } },
+    { id: "CMP-3", name: "Delta Bio Labs", slug: "delta-bio", plan: "Enterprise", employees: 85, onboarded: "2026-09-18", status: "SUSPENDED", features: { wellness: true, challenges: false, awards: true } }
+  ],
+  toast: null
+};
+
+function ringSvg(pct, size = 42) {
+  const r = (size - 6) / 2;
+  const c = 2 * Math.PI * r;
+  const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+  const off = c - (clamped / 100) * c;
+  return `<div class="ring-wrap" style="width:${size}px;height:${size}px">
+    <svg width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="#E2E8EA" stroke-width="4" fill="none"/>
+    <circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="#0F766E" stroke-width="4" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" stroke-linecap="round" fill="none"/></svg>
+    <div class="ring-label">${clamped}</div></div>`;
+}
+
+function sourceBadge(src) {
+  return src.startsWith("AUTO")
+    ? `<span class="badge b-auto">Auto-Measured</span>`
+    : `<span class="badge b-manual">Manual Entry</span>`;
+}
+
+function wellnessScore() {
+  const g = state.goals;
+  const ratios = [
+    Math.min(1, g.stepsLogged / g.stepsTarget),
+    Math.min(1, g.sleepLogged / g.sleepTarget),
+    Math.min(1, g.waterLogged / g.waterTarget),
+    Math.min(1, g.workoutLogged / g.workoutTarget),
+    g.breakfastDone ? 1 : 0,
+    g.lunchDone ? 1 : 0,
+    g.dinnerDone ? 1 : 0
+  ];
+  return Math.round((ratios.reduce((a, b) => a + b, 0) / ratios.length) * 100);
+}
+
+function setApp(app) {
+  state.app = app;
+  document.querySelectorAll(".proto-group:nth-child(2) .proto-btn").forEach((b, i) => {
+    const apps = ["mobile", "employee", "superadmin"];
+    b.classList.remove("active", "admin-active");
+    if (apps[i] === app) b.classList.add(app === "superadmin" ? "admin-active" : "active");
+  });
+  render();
+}
+
+function setUiState(st) {
+  state.uiState = st;
+  document.querySelectorAll("[data-state]").forEach(b => b.classList.toggle("active", b.dataset.state === st));
+  render();
+}
+
+function stateBannerHtml() {
+  if (state.toast) {
+    return `<div class="banner banner-success"><span>${state.toast}</span><button class="btn btn-sm" onclick="state.toast=null;render()">Dismiss</button></div>`;
+  }
+  if (state.uiState === "success") return `<div class="banner banner-success"><span>Action succeeded and persisted to PostgreSQL audit log.</span></div>`;
+  if (state.uiState === "error") return `<div class="banner banner-error"><span>Request failed (409 / Validation): Duplicate or invalid operation prevented.</span><button class="btn btn-sm" onclick="setUiState('default')">Retry</button></div>`;
+  if (state.uiState === "disabled") return `<div class="banner banner-info"><span>Disabled-state preview: primary mutation controls are locked.</span></div>`;
+  return "";
+}
+
+function renderLoading() {
+  return `<div class="card"><div class="skeleton" style="width:45%"></div><div class="skeleton" style="width:85%"></div><div class="skeleton" style="width:70%"></div><div class="skeleton" style="width:60%"></div></div>`;
+}
+
+function renderEmpty(title, ctaText, fn) {
+  return `<div class="empty-box"><div style="font-weight:600;margin-bottom:4px">${title}</div><div class="muted" style="margin-bottom:10px">No records match the current selection.</div><button class="btn btn-primary btn-sm" onclick="${fn}">${ctaText}</button></div>`;
+}
+
+function renderMobile() {
+  const s = state.mobileScreen;
+  const dis = state.uiState === "disabled" ? "disabled" : "";
+  const mobileScreens = [
+    ["M-01","Login"],["M-02","Dashboard"],["M-03","Attendance"],["M-04","Leave"],
+    ["M-05","Permissions"],["M-06","Wellness"],["M-07","Goals"],["M-08","Challenge"],
+    ["M-09","Awards"],["M-10","Profile"],["M-11","Notifications"],["M-12","Settings"]
+  ];
+
+  let body = stateBannerHtml();
+  if (state.uiState === "loading") {
+    body += renderLoading() + renderLoading();
+  } else if (state.uiState === "empty") {
+    body += renderEmpty("Nothing logged yet for this screen", "Load Sample State", "setUiState('default')");
+  } else if (s === "M-01") {
+    body += `<div class="card"><h3 class="card-title">Sign In</h3><p class="muted">Apex Health Corp &middot; Employee App</p>
+      <div class="field"><label>Work Email</label><input class="input" value="ananya@apexhealth.example" ${dis}/></div>
+      <div class="field"><label>Password</label><input class="input" type="password" value="••••••••••" ${dis}/></div>
+      <button class="btn btn-primary" style="width:100%" ${dis} onclick="state.mobileScreen='M-02';state.toast='Signed in as Ananya Rao (Employee)';render()">Sign In</button></div>`;
+  } else if (s === "M-02") {
+    body += `<div class="card" style="background:var(--bg-dark-header);color:#fff;border-color:#1E3A4C">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div><div style="font-size:12px;color:#94A3B8">Sunday, 20 Dec 2026</div><div style="font-size:17px;font-weight:700">Welcome, Ananya</div></div>
+        <span class="badge b-gold">Gold Tier &middot; 245 pts</span>
+      </div></div>
+      <div class="card"><div class="card-header"><h3 class="card-title">Today Attendance</h3><span class="badge ${state.checkedIn ? 'b-success' : 'b-neutral'}">${state.checkedOut ? 'Checked Out' : state.checkedIn ? 'Checked In ' + state.checkInTime : 'Not Checked In'}</span></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary btn-sm" ${state.checkedIn || dis ? 'disabled' : ''} onclick="state.checkedIn=true;state.toast='Checked in at 09:04 AM';render()">Check In</button>
+          <button class="btn btn-sm" ${!state.checkedIn || state.checkedOut || dis ? 'disabled' : ''} onclick="state.checkedOut=true;state.checkOutTime='06:12 PM';state.toast='Checked out (9h 08m)';render()">Check Out</button>
+        </div></div>
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center">
+        <div><div class="card-title">Daily Wellness Score</div><div class="muted">Live from server-configured goals</div><button class="btn btn-sm" style="margin-top:8px" onclick="state.mobileScreen='M-06';render()">Open Wellness</button></div>
+        ${ringSvg(wellnessScore(), 62)}
+      </div>
+      <div class="card"><div class="card-header"><h3 class="card-title">Leave & Announcements</h3></div>
+        <div class="sec-text">Annual Balance: <strong>14.0 days</strong> &middot; Sick: <strong>7.0 days</strong></div>
+        <div class="muted" style="margin-top:6px">Announcement: 14-Day Holistic Challenge is live through Dec 31.</div></div>`;
+  } else if (s === "M-03") {
+    body += `<div class="card"><div class="card-header"><h3 class="card-title">Attendance (M-03)</h3><span class="badge b-success">DB Unique Guard</span></div>
+      <div class="sec-text">Date: <strong>20 Dec 2026</strong> &middot; In: <span class="mono">${state.checkedIn ? state.checkInTime : '--'}</span> &middot; Out: <span class="mono">${state.checkOutTime || '--'}</span></div>
+      <div class="muted" style="margin:6px 0">Working Hours: <strong>${state.checkedOut ? '9h 08m' : state.checkedIn ? 'In Progress' : '0h 00m'}</strong></div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn btn-primary btn-sm" ${state.checkedIn || dis ? 'disabled' : ''} onclick="state.checkedIn=true;state.toast='Check-in recorded';render()">Check In</button>
+        <button class="btn btn-sm" ${!state.checkedIn || state.checkedOut || dis ? 'disabled' : ''} onclick="state.checkedOut=true;state.checkOutTime='06:12 PM';state.toast='Check-out & working hours saved';render()">Check Out</button>
+      </div></div>
+      <div class="card"><h3 class="card-title" style="margin-bottom:8px">Recent History</h3>
+        <div class="sec-text">19 Dec &middot; 09:01 - 18:05 &middot; <strong>9h 04m</strong> <span class="badge b-success">Present</span></div>
+        <div class="sec-text" style="margin-top:6px">18 Dec &middot; On Approved Sick Leave <span class="badge b-neutral">On Leave</span></div></div>`;
+  } else if (s === "M-04") {
+    body += `<div class="card"><h3 class="card-title">Leave Balances (M-04)</h3>
+      <div style="display:flex;gap:8px;margin-top:8px"><span class="badge b-success">Annual: 14d</span><span class="badge b-auto">Sick: 7d</span><span class="badge b-neutral">Casual: 5d</span></div></div>
+      <div class="card"><h3 class="card-title" style="margin-bottom:8px">Apply for Leave</h3>
+        <div class="field"><label>Leave Type</label><select id="lvType" class="select" ${dis}><option>Annual Leave</option><option>Sick Leave</option><option>Casual Leave</option></select></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="field"><label>Start Date</label><input id="lvStart" class="input" type="date" value="${state.leaveStart}" ${dis}/></div>
+          <div class="field"><label>End Date</label><input id="lvEnd" class="input" type="date" value="${state.leaveEnd}" ${dis}/></div>
+        </div>
+        <div class="field"><label>Reason</label><input id="lvReason" class="input" placeholder="e.g., Family travel" ${dis}/></div>
+        <button class="btn btn-primary btn-sm" ${dis} onclick="const sd=document.getElementById('lvStart').value, ed=document.getElementById('lvEnd').value, r=document.getElementById('lvReason').value||'Requested leave'; if(!sd||!ed||ed<sd){state.toast='Error: End date must be on or after Start date';render();return;} const days=Math.round((new Date(ed)-new Date(sd))/86400000)+1; state.leaveStart=sd; state.leaveEnd=ed; state.leaves.unshift({id:'LV-'+(105+state.leaves.length),emp:'Ananya Rao',type:document.getElementById('lvType').value,dates:sd===ed?sd:(sd+' to '+ed),days:days,reason:r,status:'Pending'});state.toast='Leave submitted ('+days+' day(s), Pending)';render()">Submit Request</button></div>
+      <div class="card"><h3 class="card-title" style="margin-bottom:8px">My Requests</h3>
+        ${state.leaves.map((l, idx) => `<div style="padding:8px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <div><div style="font-weight:600;font-size:13px">${l.type} (${l.dates})</div><div class="muted">${l.reason}</div></div>
+          <div style="display:flex;gap:4px;align-items:center"><span class="badge ${l.status==='Approved'?'b-success':l.status==='Rejected'?'b-danger':l.status==='Cancelled'?'b-neutral':'b-warn'}">${l.status}</span>
+          ${l.status==='Pending' ? `<button class="btn btn-sm" ${dis} onclick="state.leaves[${idx}].status='Cancelled';state.toast='Leave cancelled';render()">Cancel</button>` : ''}</div>
+        </div>`).join("")}</div>`;
+  } else if (s === "M-05") {
+    body += `<div class="card"><h3 class="card-title" style="margin-bottom:8px">Permission Request (M-05)</h3>
+      <div class="field"><label>Type</label><select id="pmType" class="select" ${dis}><option>Late Arrival</option><option>Early Departure</option><option>Short-Duration Absence</option></select></div>
+      <div class="field"><label>Date, Window & Reason</label><input id="pmReason" class="input" placeholder="e.g., 21 Dec 10:00-11:00 Clinic visit" ${dis}/></div>
+      <button class="btn btn-primary btn-sm" ${dis} onclick="state.permissions.unshift({id:'PM-'+(43+state.permissions.length),emp:'Ananya Rao',type:document.getElementById('pmType').value,when:'21 Dec 10:00-11:00',reason:document.getElementById('pmReason').value||'Personal appointment',status:'Pending',history:'Submitted just now'});state.toast='Permission request sent to Manager/HR';render()">Submit Permission</button></div>
+      <div class="card"><h3 class="card-title" style="margin-bottom:8px">Approval History</h3>
+        ${state.permissions.map(p => `<div style="padding:6px 0;border-bottom:1px solid var(--border)"><div style="display:flex;justify-content:space-between"><strong>${p.type}</strong><span class="badge ${p.status==='Approved'?'b-success':p.status==='Rejected'?'b-danger':'b-warn'}">${p.status}</span></div><div class="muted">${p.when} &middot; ${p.history}</div></div>`).join("")}</div>`;
+  } else if (s === "M-06") {
+    const g = state.goals;
+    body += `<div style="display:flex;justify-content:space-between;align-items:center"><strong>December 2026</strong><span class="badge b-auto">Today</span></div>
+      <div class="date-strip">
+        <div class="date-day"><div>SAT</div><div>19</div></div>
+        <div class="date-day active"><div>SUN</div><div>20</div></div>
+        <div class="date-day"><div>MON</div><div>21</div></div>
+        <div class="date-day"><div>TUE</div><div>22</div></div>
+        <div class="date-day"><div>WED</div><div>23</div></div>
+      </div>
+      <div class="card" style="background:var(--bg-dark-header);color:#fff;display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="state.mobileScreen='M-08';render()">
+        <div><div style="font-size:12px;color:#94A3B8">Active Challenge &middot; Score ${wellnessScore()}/100</div><div style="font-weight:700">${g.challengeDuration}-Day Wellness Challenge</div></div>
+        <span class="badge b-gold">#3 of 18 &rsaquo;</span>
+      </div>
+      <div class="goal-row"><div class="goal-left"><div class="goal-icon">B</div><div><div style="font-weight:600">Eat Breakfast on Time</div><div class="muted">${g.breakfastWindow} ${sourceBadge("MANUAL")}</div></div></div>
+        <div style="display:flex;align-items:center;gap:6px"><button class="btn btn-sm" ${dis} onclick="state.goals.breakfastDone=!state.goals.breakfastDone;render()">${g.breakfastDone?'Done':'Log'}</button>${ringSvg(g.breakfastDone?100:0)}</div></div>
+      <div class="goal-row"><div class="goal-left"><div class="goal-icon">L</div><div><div style="font-weight:600">Eat Lunch on Time</div><div class="muted">${g.lunchWindow} ${sourceBadge("MANUAL")}</div></div></div>
+        <div style="display:flex;align-items:center;gap:6px"><button class="btn btn-sm" ${dis} onclick="state.goals.lunchDone=!state.goals.lunchDone;render()">${g.lunchDone?'Done':'Log'}</button>${ringSvg(g.lunchDone?100:0)}</div></div>
+      <div class="goal-row"><div class="goal-left"><div class="goal-icon">D</div><div><div style="font-weight:600">Eat Dinner on Time</div><div class="muted">${g.dinnerWindow} ${sourceBadge("MANUAL")}</div></div></div>
+        <div style="display:flex;align-items:center;gap:6px"><button class="btn btn-sm" ${dis} onclick="state.goals.dinnerDone=!state.goals.dinnerDone;render()">${g.dinnerDone?'Done':'Log'}</button>${ringSvg(g.dinnerDone?100:0)}</div></div>
+      <div class="goal-row"><div class="goal-left"><div class="goal-icon">W</div><div><div style="font-weight:600">Daily Water Intake</div><div class="muted">${g.waterLogged} / ${g.waterTarget} ml ${sourceBadge(g.waterSource)}</div></div></div>
+        <div style="display:flex;align-items:center;gap:6px"><button class="btn btn-sm" ${dis} onclick="state.goals.waterLogged+=500;state.toast='+500 ml logged (Manual Entry)';render()">+500</button>${ringSvg((g.waterLogged/g.waterTarget)*100)}</div></div>
+      <div class="goal-row"><div class="goal-left"><div class="goal-icon">S</div><div><div style="font-weight:600">Daily Steps</div><div class="muted">${g.stepsLogged.toLocaleString()} / ${g.stepsTarget.toLocaleString()} ${sourceBadge(g.stepsSource)}</div></div></div>
+        <div style="display:flex;align-items:center;gap:6px"><button class="btn btn-sm" ${dis} onclick="state.goals.stepsLogged+=1000;state.goals.stepsSource='MANUAL';state.toast='+1,000 steps (Manual Fallback)';render()">+1k</button>${ringSvg((g.stepsLogged/g.stepsTarget)*100)}</div></div>
+      <div class="goal-row"><div class="goal-left"><div class="goal-icon">Z</div><div><div style="font-weight:600">Daily Sleep</div><div class="muted">${g.sleepLogged} / ${g.sleepTarget} hrs ${sourceBadge(g.sleepSource)}</div></div></div>
+        <div style="display:flex;align-items:center;gap:6px"><button class="btn btn-sm" ${dis} onclick="state.goals.sleepLogged=Math.round((state.goals.sleepLogged+0.5)*10)/10;state.goals.sleepSource='MANUAL';state.toast='+0.5h sleep logged (Manual Entry)';render()">+0.5h</button>${ringSvg((g.sleepLogged/g.sleepTarget)*100)}</div></div>
+      <div class="goal-row"><div class="goal-left"><div class="goal-icon">K</div><div><div style="font-weight:600">Workout</div><div class="muted">${g.workoutLogged} / ${g.workoutTarget} kcal ${sourceBadge(g.workoutSource)}</div></div></div>
+        <div style="display:flex;align-items:center;gap:6px"><button class="btn btn-sm" ${dis} onclick="state.goals.workoutLogged+=25;render()">+25</button>${ringSvg((g.workoutLogged/g.workoutTarget)*100)}</div></div>`;
+  } else if (s === "M-07") {
+    body += `<div class="card"><h3 class="card-title">Assigned Goals (Server-Driven, M-07)</h3><p class="muted">Targets update live when changed in Employee Portal without rebuilding the mobile app.</p>
+      <div class="sec-text">Active Scope: <span class="badge b-auto">${state.goals.scope}: ${state.goals.scopeTarget}</span></div>
+      <div class="sec-text" style="margin-top:8px">Steps: <strong>${state.goals.stepsTarget} steps/day</strong></div>
+      <div class="sec-text" style="margin-top:6px">Sleep: <strong>${state.goals.sleepTarget} hrs/day</strong></div>
+      <div class="sec-text" style="margin-top:6px">Water: <strong>${state.goals.waterTarget} ml/day</strong></div>
+      <div class="sec-text" style="margin-top:6px">Workout: <strong>${state.goals.workoutTarget} kcal/day</strong></div>
+      <div class="sec-text" style="margin-top:6px">Challenge Duration: <strong>${state.goals.challengeDuration} days</strong></div>
+      <div class="sec-text" style="margin-top:6px">Meal Windows: <span class="mono">${state.goals.breakfastWindow}</span>, <span class="mono">${state.goals.lunchWindow}</span>, <span class="mono">${state.goals.dinnerWindow}</span></div></div>`;
+  } else if (s === "M-08") {
+    const dayObj = CHALLENGE_14_DAYS.find(d => d.day === state.selectedDay);
+    const pct = Math.round((state.completedDays.length / 14) * 100);
+    body += `<div class="card" style="background:var(--bg-dark-header);color:#fff">
+      <div style="font-weight:700;font-size:15px">${state.goals.challengeDuration}-Day Wellness Challenge</div>
+      <div style="font-size:11px;color:#CBD5E1;margin:4px 0">18 joined &middot; 10 days left &middot; Configurable duration</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:6px"><span>Overall completion</span><span>${pct}%</span></div>
+      <div style="height:6px;background:#233B43;border-radius:999px;margin-top:4px"><div style="height:6px;width:${pct}%;background:#14B8A6;border-radius:999px"></div></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">
+        ${["Ranking","Progress","Goals"].map(t => `<button class="btn btn-sm" style="background:${state.challengeTab===t?'#0F766E':'#18353D'};color:#fff;border-color:#2C4F59" onclick="state.challengeTab='${t}';render()">${t}</button>`).join("")}
+      </div></div>`;
+    if (state.challengeTab === "Ranking") {
+      body += `<div class="card"><h3 class="card-title">Standings (18 participants)</h3>
+        <div class="podium">
+          <div class="podium-col"><div class="muted">#2</div><strong>Celsia</strong><div class="muted">265 pts</div></div>
+          <div class="podium-col first"><div class="badge b-gold">#1 Crown</div><div style="font-weight:700;margin-top:4px">Gayathri S E</div><div class="muted">290 pts</div></div>
+          <div class="podium-col"><div class="muted">#3</div><strong>Ananya (You)</strong><div class="muted">245 pts</div></div>
+        </div>
+        <div class="sec-text">4. Persiyal &middot; 220 pts</div><div class="sec-text">5. Dhanush S &middot; 195 pts</div></div>`;
+    } else if (state.challengeTab === "Progress") {
+      body += `<div class="card"><h3 class="card-title">Your Challenge Metrics</h3>
+        <div class="sec-text" style="margin-top:8px">Steps Today: <strong>${state.goals.stepsLogged} / ${state.goals.stepsTarget}</strong> ${sourceBadge(state.goals.stepsSource)}</div>
+        <div class="sec-text" style="margin-top:6px">Current Streak: <strong>4 days</strong> &middot; Completed Tasks: <strong>${state.completedDays.length}/14</strong></div></div>`;
+    } else {
+      body += `<div class="day-strip">${CHALLENGE_14_DAYS.map(d => `<button class="day-chip ${d.day===state.selectedDay?'active':''}" onclick="state.selectedDay=${d.day};render()">Day ${d.day}${state.completedDays.includes(d.day)?' ✓':''}</button>`).join("")}</div>
+      <div class="card"><div class="card-header"><h3 class="card-title">Day ${dayObj.day}: ${dayObj.title}</h3><span class="badge b-silver">${dayObj.tier}</span></div>
+        <p class="sec-text" style="margin:0 0 10px">${dayObj.desc}</p>
+        ${dayObj.proof === 'photo' ? `<div class="sec-text" style="margin-bottom:8px">Meals Uploaded Today: <strong>${state.day4Meals} / 3</strong> &rarr; <span class="badge ${state.day4Meals>=3?'b-diamond':state.day4Meals===2?'b-gold':'b-silver'}">${state.day4Meals>=3?'Diamond':state.day4Meals===2?'Gold Coin':'Silver Coin'}</span></div>
+          <button class="btn btn-primary btn-sm" ${dis} onclick="state.day4Meals=Math.min(3,state.day4Meals+1);state.toast='Meal photo uploaded (<=5MB JPG/PNG/WEBP)';render()">Upload Meal Photo (+1)</button>` :
+          dayObj.proof === 'duration' ? `<div class="sec-text" style="margin-bottom:8px">Plank Logged: <strong>${state.plankMins} min</strong> &rarr; <span class="badge ${state.plankMins>=3?'b-diamond':state.plankMins===2?'b-gold':'b-silver'}">${state.plankMins>=3?'Diamond':state.plankMins===2?'Gold Coin':'Silver Coin'}</span></div>
+          <button class="btn btn-primary btn-sm" ${dis} onclick="state.plankMins=state.plankMins>=3?1:state.plankMins+1;state.toast='Plank duration updated';render()">Cycle 1/2/3 Min</button>` :
+          dayObj.proof === 'fasting' ? `<div class="sec-text" style="margin-bottom:8px">Fasting Window: <strong>${state.fastingHours}h</strong> &rarr; <span class="badge ${state.fastingHours>=16?'b-diamond':state.fastingHours>=14?'b-gold':'b-silver'}">${state.fastingHours>=16?'Diamond':state.fastingHours>=14?'Gold Coin':'Silver Coin'}</span></div>
+          <button class="btn btn-primary btn-sm" ${dis} onclick="state.fastingHours=state.fastingHours>=16?12:state.fastingHours+2;state.toast='Fasting hours updated';render()">Cycle 12/14/16h</button>` :
+          dayObj.proof === 'journal' ? `<div class="field"><label>Gratitude #1</label><input id="grat1" class="input" value="${state.gratitude[0]}" ${dis}/></div>
+          <div class="field"><label>Gratitude #2</label><input id="grat2" class="input" value="${state.gratitude[1]}" ${dis}/></div>
+          <div class="field"><label>Gratitude #3</label><input id="grat3" class="input" value="${state.gratitude[2]}" ${dis}/></div>
+          <button class="btn btn-primary btn-sm" ${dis} onclick="const g1=document.getElementById('grat1').value.trim(),g2=document.getElementById('grat2').value.trim(),g3=document.getElementById('grat3').value.trim();if(!g1||!g2||!g3){state.toast='Error: Please enter all 3 gratitude items';render();return;}state.gratitude=[g1,g2,g3];if(!state.completedDays.includes(8))state.completedDays.push(8);state.toast='Day 8 gratitude journal saved (Silver Coin)';render()">Save 3 Gratitudes</button>` :
+          dayObj.proof === 'tag' ? `<div class="field"><label>Tag Participant</label><select id="d14Tag" class="select" ${dis}>${["Gayathri S E","Celsia","Persiyal","Dhanush S","Vikram Nair"].map(n=>`<option ${state.day14Tag===n?'selected':''}>${n}</option>`).join("")}</select></div>
+          <div class="field"><label>Appreciation Note</label><textarea id="d14Note" class="textarea" rows="2" ${dis}>${state.day14Note}</textarea></div>
+          ${state.day14Sent ? `<div class="muted" style="margin-bottom:8px">Last sent to <strong>${state.day14Sent.tag}</strong>: "${state.day14Sent.note}"</div>` : ''}
+          <button class="btn btn-primary btn-sm" ${dis} onclick="const t=document.getElementById('d14Tag').value,n=document.getElementById('d14Note').value.trim();if(!n){state.toast='Error: Appreciation note is required';render();return;}state.day14Tag=t;state.day14Note=n;state.day14Sent={tag:t,note:n};if(!state.completedDays.includes(14))state.completedDays.push(14);state.toast='Tagged '+t+' & sent appreciation note (Silver Coin)';render()">Send Appreciation</button>` :
+          `<button class="btn btn-primary btn-sm" ${dis} onclick="if(!state.completedDays.includes(${dayObj.day}))state.completedDays.push(${dayObj.day});state.toast='Day ${dayObj.day} completed (${dayObj.tier})';render()">Complete Task</button>`}
+      </div>`;
+    }
+  } else if (s === "M-09") {
+    body += `<div class="card"><div class="card-header"><h3 class="card-title">Awards & Tiers (M-09)</h3><span class="badge b-gold">245 pts &middot; 6-day streak</span></div>
+      <div class="muted">Progress to Diamond (300 pts): 82%</div>
+      <div style="height:8px;background:#E2E8EA;border-radius:999px;margin:6px 0"><div style="height:8px;width:82%;background:#06B6D4;border-radius:999px"></div></div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><span class="badge b-silver">Silver x4</span><span class="badge b-gold">Gold x2</span><span class="badge b-diamond">Diamond x1</span></div></div>
+      <div class="card"><h3 class="card-title">Shareable Achievement Card</h3>
+      <div style="margin-top:8px;padding:12px;border:1px solid #D97706;background:#FFFBEB;border-radius:8px">
+        <strong>Ananya Rao</strong> earned <strong>Gold Coin — Plate Method Challenge</strong><div class="muted">Apex Health Corp &middot; 20 Dec 2026 &middot; Reward: Healthy Cafe Voucher</div>
+      </div></div>`;
+  } else if (s === "M-10") {
+    body += `<div class="card"><h3 class="card-title">Ananya Rao (M-10)</h3><div class="muted">EMP-1042 &middot; Product Engineering &middot; Senior Engineer</div>
+      <div class="sec-text" style="margin-top:8px">Reporting Manager: <strong>Vikram Nair</strong></div>
+      <div class="sec-text">Company: <strong>Apex Health Corp</strong></div></div>
+      <div class="card"><h3 class="card-title">Upcoming Holidays</h3><div class="sec-text" style="margin-top:6px">25 Dec 2026 &middot; Christmas Day</div><div class="sec-text">01 Jan 2027 &middot; New Year's Day</div></div>`;
+  } else if (s === "M-11") {
+    body += `<div class="card"><h3 class="card-title">Notifications (M-11)</h3>
+      <div class="sec-text" style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>Award Earned:</strong> Gold Coin for Day 4 Plate Method</div>
+      <div class="sec-text" style="padding:6px 0;border-bottom:1px solid var(--border)"><strong>Leave Update:</strong> Rohan's sick leave record updated</div>
+      <div class="sec-text" style="padding:6px 0"><strong>Meal Reminder:</strong> Lunch window (${state.goals.lunchWindow}) active</div></div>`;
+  } else if (s === "M-12") {
+    body += `<div class="card"><h3 class="card-title">Settings (M-12)</h3>
+      <div class="sec-text">Android Health Connect: <span class="badge b-auto">Connected (Fallback Ready)</span></div>
+      <div class="sec-text" style="margin-top:6px">Local Meal Reminders: <span class="badge b-success">Scheduled from API</span></div>
+      <button class="btn btn-danger btn-sm" style="margin-top:12px" ${dis} onclick="state.mobileScreen='M-01';state.toast='Securely logged out';render()">Secure Logout</button></div>`;
+  }
+
+  return `<div class="mobile-stage">
+    <div class="phone-frame">
+      <div class="phone-status"><span>9:41</span><span>Apex Health &middot; ${s}</span><span>5G</span></div>
+      <div class="phone-scroll">${body}</div>
+      <div class="phone-nav">
+        <button class="${['M-02'].includes(s)?'active':''}" onclick="state.mobileScreen='M-02';render()">Home</button>
+        <button class="${['M-03','M-04','M-05'].includes(s)?'active':''}" onclick="state.mobileScreen='M-03';render()">Attend</button>
+        <button class="${['M-06','M-07','M-08'].includes(s)?'active':''}" onclick="state.mobileScreen='M-06';render()">Wellness</button>
+        <button class="${['M-09'].includes(s)?'active':''}" onclick="state.mobileScreen='M-09';render()">Awards</button>
+        <button class="${['M-10','M-11','M-12'].includes(s)?'active':''}" onclick="state.mobileScreen='M-10';render()">Profile</button>
+      </div>
+    </div>
+    <div class="mobile-screen-index card">
+      <div class="card-header"><h3 class="card-title">All 12 Mobile Screens (§7.A)</h3></div>
+      <p class="muted" style="margin-top:0">Click any screen ID to inspect its layout and interactive controls.</p>
+      <div class="screen-pill-list">
+        ${mobileScreens.map(([id, name]) => `<button class="screen-pill ${s===id?'active':''}" onclick="state.mobileScreen='${id}';render()">${id}: ${name}</button>`).join("")}
+      </div>
+    </div>
+  </div>`;
+}
+
+const PORTAL_ROLE_MODULES = {
+  "Employee": ["E-01", "E-03", "E-04", "E-06", "E-07", "E-08"],
+  "Manager": ["E-01", "E-02", "E-03", "E-04", "E-06", "E-07", "E-08"],
+  "HR": ["E-01", "E-02", "E-03", "E-04", "E-05", "E-06", "E-07", "E-08"],
+  "Company Admin": ["E-01", "E-02", "E-03", "E-04", "E-05", "E-06", "E-07", "E-08"]
+};
+
+function setPortalRole(role) {
+  state.portalRole = role;
+  if (!PORTAL_ROLE_MODULES[role].includes(state.portalScreen)) {
+    state.portalScreen = "E-01";
+  }
+  render();
+}
+
+function renderEmployeePortal() {
+  const role = state.portalRole;
+  const allowed = PORTAL_ROLE_MODULES[role];
+  if (!allowed.includes(state.portalScreen)) state.portalScreen = "E-01";
+  const s = state.portalScreen;
+  const dis = state.uiState === "disabled" ? "disabled" : "";
+  const isAdminOrHR = role === "HR" || role === "Company Admin";
+  const isManager = role === "Manager";
+  const isEmployee = role === "Employee";
+  const modules = [
+    ["E-01","Dashboard"],["E-02","Employees"],["E-03","Attendance"],["E-04","Leave & Perms"],
+    ["E-05","Wellness Config"],["E-06","Wellness Analytics"],["E-07","Awards"],["E-08","Reports & Notices"]
+  ].filter(([id]) => allowed.includes(id));
+
+  let content = stateBannerHtml();
+  if (state.uiState === "loading") {
+    content += renderLoading() + renderLoading();
+  } else if (state.uiState === "empty") {
+    content += renderEmpty("No records in this module view", "Reset Filters", "setUiState('default')");
+  } else if (s === "E-01") {
+    if (isEmployee) {
+      content += `<div class="kpi-grid">
+        <div class="card"><div class="muted">My Attendance Today</div><div class="kpi-val">${state.checkedOut?'Checked Out':state.checkedIn?'Checked In':'Pending'}</div><div class="muted">${state.checkedIn?state.checkInTime:'Not checked in'}</div></div>
+        <div class="card"><div class="muted">My Leave Balance</div><div class="kpi-val">14.0d</div><div class="muted">Annual &middot; 7d Sick</div></div>
+        <div class="card"><div class="muted">My Wellness Score</div><div class="kpi-val">${wellnessScore()}%</div><div class="muted">Server-configured goals</div></div>
+        <div class="card"><div class="muted">My Earned Awards</div><div class="kpi-val">7</div><div class="muted">Silver, Gold & Diamond</div></div>
+      </div>
+      <div class="card"><h3 class="card-title">My Quick Actions & Announcements</h3>
+        <div class="sec-text" style="margin-top:6px">Employee view is strictly self-service (no team/org directory, no approval queue, no goal config).</div>
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button class="btn btn-primary btn-sm" ${state.checkedIn || dis ? 'disabled' : ''} onclick="state.checkedIn=true;state.toast='Checked in via Portal';render()">Check In</button>
+          <button class="btn btn-sm" ${!state.checkedIn || state.checkedOut || dis ? 'disabled' : ''} onclick="state.checkedOut=true;state.checkOutTime='06:12 PM';state.toast='Checked out via Portal';render()">Check Out</button>
+        </div></div>`;
+    } else {
+      content += `<div class="kpi-grid">
+        <div class="card"><div class="muted">${isManager ? 'Team Present Today' : 'Present Today'}</div><div class="kpi-val">${isManager ? '8 / 9' : '44 / 48'}</div><div class="muted">${isManager ? 'Direct reports' : '91.7% checked in'}</div></div>
+        <div class="card"><div class="muted">Pending Approvals</div><div class="kpi-val">${state.leaves.filter(l=>l.status==='Pending').length + state.permissions.filter(p=>p.status==='Pending').length}</div><div class="muted">${isManager ? 'Direct reports queue' : 'Leave & Permissions'}</div></div>
+        <div class="card"><div class="muted">${isManager ? 'Team Wellness Avg' : 'Avg Wellness Score'}</div><div class="kpi-val">${wellnessScore()}%</div><div class="muted">${isManager ? 'Engineering team' : 'Company-wide today'}</div></div>
+        <div class="card"><div class="muted">Awards Issued (MTD)</div><div class="kpi-val">${isManager ? '9' : '38'}</div><div class="muted">Silver, Gold & Diamond</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card"><h3 class="card-title">${isManager ? 'Team Attendance Alerts' : 'Missing Attendance Watchlist'}</h3><div class="sec-text" style="margin-top:8px">${isManager ? 'All Engineering direct reports checked in.' : 'Karan Patel &middot; Operations &middot; No check-in by 10:30 AM'}</div></div>
+        <div class="card"><h3 class="card-title">Team Wellness Summary</h3><div class="sec-text" style="margin-top:8px">Active Challenge: ${state.goals.challengeDuration}-Day Wellness Challenge &middot; 18 / 48 joined</div></div>
+      </div>`;
+    }
+  } else if (s === "E-02") {
+    content += `<div class="card"><div class="card-header"><h3 class="card-title">${isManager ? 'My Team Directory (Read-Only)' : 'Employee Directory (E-02)'}</h3>
+      ${isAdminOrHR ? `<button class="btn btn-primary btn-sm" ${dis} onclick="state.toast='New employee modal opened (${role})';render()">+ Add Employee</button>` : `<span class="badge b-neutral">Read-Only (Manager)</span>`}</div>
+      <div class="table-wrap"><table><thead><tr><th>Name</th><th>Department</th><th>Designation</th><th>Manager</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td>Ananya Rao</td><td>Engineering</td><td>Senior Engineer</td><td>Vikram Nair</td><td><span class="badge b-neutral">Employee</span></td></tr>
+        ${isAdminOrHR ? `<tr><td>Vikram Nair</td><td>Engineering</td><td>Engineering Manager</td><td>Priya Sen</td><td><span class="badge b-auto">Manager</span></td></tr>
+        <tr><td>Meera Iyer</td><td>People Ops</td><td>HR Lead</td><td>Priya Sen</td><td><span class="badge b-success">HR</span></td></tr>
+        <tr><td>Priya Sen</td><td>Executive</td><td>VP Operations</td><td>&mdash;</td><td><span class="badge b-gold">Company Admin</span></td></tr>` : ''}
+      </tbody></table></div></div>`;
+  } else if (s === "E-03") {
+    content += `<div class="card"><div class="card-header"><h3 class="card-title">${isEmployee ? 'My Attendance History (E-03)' : isManager ? 'Team Attendance Records (E-03)' : 'Attendance & Missing Records (E-03)'}</h3><span class="badge b-neutral">Dec 2026</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Employee</th><th>Date</th><th>Check-In</th><th>Check-Out</th><th>Hours</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Ananya Rao</td><td>2026-12-20</td><td class="mono">${state.checkedIn?state.checkInTime:'--'}</td><td class="mono">${state.checkOutTime||'--'}</td><td>${state.checkedOut?'9h 08m':'Open'}</td><td><span class="badge b-success">Present</span></td></tr>
+        ${isAdminOrHR ? `<tr><td>Karan Patel</td><td>2026-12-20</td><td>--</td><td>--</td><td>0h 00m</td><td><span class="badge b-danger">Missing Check-In</span></td></tr>` : ''}
+      </tbody></table></div></div>`;
+  } else if (s === "E-04") {
+    content += `<div class="card"><div class="card-header"><h3 class="card-title">${isEmployee ? 'My Leave & Permission Requests (E-04)' : 'Leave & Permission Approval Queue (E-04 &middot; Single-Step Manager/HR)'}</h3>
+      ${isEmployee ? '<span class="badge b-neutral">Approvals Hidden for Employee Role</span>' : ''}</div>
+      <div class="table-wrap"><table><thead><tr><th>ID</th><th>Employee</th><th>Type</th><th>Details</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+        ${state.leaves.filter(l => !isEmployee || l.emp === 'Ananya Rao').map((l, i) => `<tr><td class="mono">${l.id}</td><td>${l.emp}</td><td>${l.type}</td><td>${l.dates} (${l.reason})</td>
+          <td><span class="badge ${l.status==='Approved'?'b-success':l.status==='Rejected'?'b-danger':'b-warn'}">${l.status}</span></td>
+          <td>${isEmployee ? (l.status==='Pending' ? `<button class="btn btn-sm" ${dis} onclick="state.leaves[${i}].status='Cancelled';state.toast='Leave ${l.id} cancelled';render()">Cancel</button>` : '<span class="muted">View Only</span>') :
+          (l.status==='Pending' ? `<button class="btn btn-primary btn-sm" ${dis} onclick="state.leaves[${i}].status='Approved';state.toast='Approved ${l.id} & notified employee';render()">Approve</button> <button class="btn btn-danger btn-sm" ${dis} onclick="state.leaves[${i}].status='Rejected';state.toast='Rejected ${l.id}';render()">Reject</button>` : '<span class="muted">Processed</span>')}</td></tr>`).join("")}
+        ${state.permissions.filter(p => !isEmployee || p.emp === 'Ananya Rao').map((p, i) => `<tr><td class="mono">${p.id}</td><td>${p.emp}</td><td>${p.type}</td><td>${p.when}</td>
+          <td><span class="badge ${p.status==='Approved'?'b-success':p.status==='Rejected'?'b-danger':'b-warn'}">${p.status}</span></td>
+          <td>${isEmployee ? '<span class="muted">View Only</span>' : (p.status==='Pending' ? `<button class="btn btn-primary btn-sm" ${dis} onclick="state.permissions[${i}].status='Approved';state.toast='Permission ${p.id} approved';render()">Approve</button> <button class="btn btn-danger btn-sm" ${dis} onclick="state.permissions[${i}].status='Rejected';state.toast='Permission ${p.id} rejected';render()">Reject</button>` : '<span class="muted">Processed</span>')}</td></tr>`).join("")}
+      </tbody></table></div></div>`;
+  } else if (s === "E-05") {
+    content += `<div class="card"><div class="card-header"><h3 class="card-title">Dynamic Wellness Goal Config (E-05)</h3><span class="badge b-auto">Syncs to Flutter Instantly</span></div>
+      <div class="two-col">
+        <div class="field"><label>Goal Scope</label><select id="cfgScope" class="select" ${dis} onchange="const el=document.getElementById('cfgScopeTarget'); if(this.value==='Company')el.value='All Employees'; else if(this.value==='Department')el.value='Engineering'; else el.value='Ananya Rao';">
+          ${["Company","Department","Individual"].map(sc => `<option ${state.goals.scope===sc?'selected':''}>${sc}</option>`).join("")}
+        </select></div>
+        <div class="field"><label>Scope Target (Company / Dept / Employee)</label><input id="cfgScopeTarget" class="input" value="${state.goals.scopeTarget}" ${dis}/></div>
+        <div class="field"><label>Daily Steps Target</label><input id="cfgSteps" class="input" type="number" value="${state.goals.stepsTarget}" ${dis}/></div>
+        <div class="field"><label>Daily Sleep Target (hours)</label><input id="cfgSleep" class="input" type="number" step="0.5" value="${state.goals.sleepTarget}" ${dis}/></div>
+        <div class="field"><label>Daily Water Target (ml)</label><input id="cfgWater" class="input" type="number" value="${state.goals.waterTarget}" ${dis}/></div>
+        <div class="field"><label>Workout Target (kcal)</label><input id="cfgWorkout" class="input" type="number" value="${state.goals.workoutTarget}" ${dis}/></div>
+        <div class="field"><label>Breakfast Window</label><input id="cfgBreakfast" class="input" value="${state.goals.breakfastWindow}" ${dis}/></div>
+        <div class="field"><label>Lunch Window</label><input id="cfgLunch" class="input" value="${state.goals.lunchWindow}" ${dis}/></div>
+        <div class="field"><label>Dinner Window</label><input id="cfgDinner" class="input" value="${state.goals.dinnerWindow}" ${dis}/></div>
+        <div class="field"><label>Challenge Duration (Days)</label><input id="cfgChallengeDays" class="input" type="number" value="${state.goals.challengeDuration}" ${dis}/></div>
+      </div>
+      <button class="btn btn-primary btn-sm" ${dis} onclick="state.goals.scope=document.getElementById('cfgScope').value; state.goals.scopeTarget=document.getElementById('cfgScopeTarget').value||'All Employees'; state.goals.stepsTarget=Number(document.getElementById('cfgSteps').value)||6000; state.goals.sleepTarget=Number(document.getElementById('cfgSleep').value)||7; state.goals.waterTarget=Number(document.getElementById('cfgWater').value)||2500; state.goals.workoutTarget=Number(document.getElementById('cfgWorkout').value)||100; state.goals.breakfastWindow=document.getElementById('cfgBreakfast').value; state.goals.lunchWindow=document.getElementById('cfgLunch').value; state.goals.dinnerWindow=document.getElementById('cfgDinner').value; state.goals.challengeDuration=Number(document.getElementById('cfgChallengeDays').value)||14; state.toast='All goal targets, windows & scope ('+state.goals.scope+') published! Switch to Mobile App (M-06/M-07/M-08) to inspect live updates.';render()">Save & Publish to Mobile</button></div>`;
+  } else if (s === "E-06") {
+    content += `<div class="card"><h3 class="card-title">${isEmployee ? 'My Wellness Progress & Leaderboard (E-06)' : isManager ? 'Team Wellness Analytics (E-06)' : 'Company Wellness Analytics & Data Sourcing (E-06)'}</h3>
+      <div class="two-col" style="margin-top:10px">
+        <div class="card"><strong>Source Attribution Breakdown</strong><div class="sec-text" style="margin-top:6px">Auto-Measured (Health Connect): <strong>64%</strong> ${sourceBadge("AUTO")}</div><div class="sec-text" style="margin-top:4px">Manual Fallback Entries: <strong>36%</strong> ${sourceBadge("MANUAL")}</div></div>
+        <div class="card"><strong>${state.goals.challengeDuration}-Day Challenge Participation</strong><div class="sec-text" style="margin-top:6px">${isEmployee ? 'Your Rank: #3 of 18 &middot; 245 pts' : '18 / 48 employees enrolled &middot; Top team: Engineering (78% avg)'}</div></div>
+      </div></div>`;
+  } else if (s === "E-07") {
+    content += `<div class="card"><div class="card-header"><h3 class="card-title">${isAdminOrHR ? 'Awards & Recognition Configuration (E-07)' : 'Awards & Tier Rules (View-Only)'}</h3>
+      ${isAdminOrHR ? `<div style="display:flex;gap:6px"><button class="btn btn-sm" ${dis} onclick="state.toast='Manual award granted & recorded in audit log';render()">Manual Grant</button><button class="btn btn-primary btn-sm" ${dis} onclick="state.toast='Idempotent evaluation ran: 0 duplicates created';render()">Run Evaluation</button></div>` : `<span class="badge b-neutral">Read-Only (${role})</span>`}</div>
+      <div class="table-wrap"><table><thead><tr><th>Rule Name</th><th>Tier</th><th>Period</th><th>Mode</th><th>Optional Benefit</th></tr></thead>
+      <tbody>
+        <tr><td>Daily Steps 100% Goal</td><td><span class="badge b-silver">Silver</span></td><td>Daily</td><td>Automatic</td><td>+10 pts</td></tr>
+        <tr><td>Day 4 Plate Method (2 Meals)</td><td><span class="badge b-gold">Gold</span></td><td>Challenge</td><td>Automatic</td><td>Healthy Cafe Voucher</td></tr>
+        <tr><td>${state.goals.challengeDuration}-Day Challenge Finisher</td><td><span class="badge b-diamond">Diamond</span></td><td>Challenge</td><td>Automatic</td><td>Half-Day Wellness Pass</td></tr>
+      </tbody></table></div></div>`;
+  } else if (s === "E-08") {
+    content += `<div class="card"><div class="card-header"><h3 class="card-title">${isEmployee ? 'My Summary & Announcements (E-08)' : 'Exportable Reports & Announcements (E-08)'}</h3>
+      ${isEmployee ? `<span class="badge b-neutral">View Only</span>` : `<button class="btn btn-sm" ${dis} onclick="state.toast='CSV report exported (${isManager?'Team Scope':'Full Company Scope'})';render()">Export CSV (${isManager?'Team':'Company'})</button>`}</div>
+      ${isEmployee ? `<div class="sec-text">Company Announcement: <strong>14-Day Wellness Challenge — submit Day 4 Plate Method photos before 9 PM</strong></div>` :
+      `<div class="field"><label>Publish ${isManager ? 'Team' : 'Company'} Announcement</label><input class="input" value="14-Day Wellness Challenge — submit Day 4 Plate Method photos before 9 PM" ${dis}/></div>
+      <button class="btn btn-primary btn-sm" ${dis} onclick="state.toast='Announcement published (${isManager?'Team Scope':'Company-Wide'})';render()">Publish Announcement</button>`}</div>`;
+  }
+
+  return `<div class="web-frame vp-${state.viewport}">
+    <div class="web-shell">
+      <div class="web-sidebar">
+        <div style="font-weight:700;padding:6px 10px;color:var(--brand)">Apex Health Portal</div>
+        ${modules.map(([id, label]) => `<button class="nav-item ${s===id?'active':''}" onclick="state.portalScreen='${id}';render()">${id}: ${label}</button>`).join("")}
+      </div>
+      <div class="web-main">
+        <div class="web-topbar">
+          <div><strong>Employee React Portal</strong> <span class="badge b-neutral">Role: ${state.portalRole}</span></div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <select class="select" style="width:auto;padding:4px 8px" onchange="setPortalRole(this.value)">
+              ${["Company Admin","HR","Manager","Employee"].map(r=>`<option ${state.portalRole===r?'selected':''}>${r}</option>`).join("")}
+            </select>
+            ${["desktop","tablet","mobile"].map(vp => `<button class="btn btn-sm ${state.viewport===vp?'btn-primary':''}" onclick="state.viewport='${vp}';render()">${vp}</button>`).join("")}
+          </div>
+        </div>
+        <div class="web-content">${content}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderSuperAdmin() {
+  const s = state.adminScreen;
+  const dis = state.uiState === "disabled" ? "disabled" : "";
+  const screens = [
+    ["S-01","Login"],["S-02","Platform Dashboard"],["S-03","Company List"],["S-04","Onboarding"],
+    ["S-05","Company Details"],["S-06","Plans"],["S-07","Feature Flags"],["S-08","Global Templates"],["S-09","Audit Logs"]
+  ];
+  let content = stateBannerHtml();
+  if (state.uiState === "loading") {
+    content += renderLoading();
+  } else if (state.uiState === "empty") {
+    content += renderEmpty("No companies match filter", "Clear Filters", "setUiState('default')");
+  } else if (s === "S-01") {
+    content += `<div class="card" style="max-width:420px"><h3 class="card-title">Super Admin Sign In (Isolated Portal)</h3><p class="muted">Tenant company accounts are blocked from this portal.</p>
+      <div class="field"><label>Platform Admin Email</label><input class="input" value="superadmin@platform.example" ${dis}/></div>
+      <div class="field"><label>Password</label><input class="input" type="password" value="••••••••••" ${dis}/></div>
+      <button class="btn btn-admin btn-sm" ${dis} onclick="state.adminScreen='S-02';state.toast='Authenticated as SUPER_ADMIN (company_id=null)';render()">Sign In to Platform</button></div>`;
+  } else if (s === "S-02") {
+    content += `<div class="kpi-grid">
+      <div class="card"><div class="muted">Total Companies</div><div class="kpi-val">${state.companies.length}</div></div>
+      <div class="card"><div class="muted">Active Tenants</div><div class="kpi-val">${state.companies.filter(c=>c.status==='ACTIVE').length}</div></div>
+      <div class="card"><div class="muted">Total Employees</div><div class="kpi-val">${state.companies.reduce((a,b)=>a+b.employees,0)}</div></div>
+      <div class="card"><div class="muted">Isolation Status</div><div class="kpi-val" style="color:var(--success-text)">Strict JWT</div></div>
+    </div>`;
+  } else if (s === "S-03" || s === "S-05") {
+    content += `<div class="card"><div class="card-header"><h3 class="card-title">Registered Companies (${s})</h3><button class="btn btn-admin btn-sm" ${dis} onclick="state.adminScreen='S-04';render()">+ Onboard Company</button></div>
+      <div class="table-wrap"><table><thead><tr><th>Company</th><th>Plan</th><th>Employees</th><th>Onboarded</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>${state.companies.map((c, i) => `<tr><td><strong>${c.name}</strong><div class="muted mono">${c.slug}</div></td><td>${c.plan}</td><td>${c.employees}</td><td>${c.onboarded}</td>
+        <td><span class="badge ${c.status==='ACTIVE'?'b-success':'b-danger'}">${c.status}</span></td>
+        <td><button class="btn btn-sm" ${dis} onclick="state.companies[${i}].status=state.companies[${i}].status==='ACTIVE'?'SUSPENDED':'ACTIVE';state.toast='Updated ${c.name} status & logged audit event';render()">${c.status==='ACTIVE'?'Suspend':'Activate'}</button></td></tr>`).join("")}</tbody></table></div></div>`;
+  } else if (s === "S-04") {
+    content += `<div class="card"><h3 class="card-title" style="margin-bottom:10px">Company Onboarding Wizard (S-04)</h3>
+      <div class="two-col">
+        <div class="field"><label>Company Name</label><input id="newCompName" class="input" placeholder="e.g., Horizon Care Pvt Ltd" ${dis}/></div>
+        <div class="field"><label>Initial Company Admin Email</label><input class="input" placeholder="admin@horizoncare.example" ${dis}/></div>
+      </div>
+      <button class="btn btn-admin btn-sm" ${dis} onclick="const n=document.getElementById('newCompName').value||'Horizon Care';state.companies.push({id:'CMP-4',name:n,slug:n.toLowerCase().replace(/\s+/g,'-'),plan:'Growth',employees:1,onboarded:'2026-12-20',status:'ACTIVE',features:{wellness:true,challenges:true,awards:true}});state.adminScreen='S-03';state.toast='Company onboarded with default policies & invite link';render()">Create Company & Invite Link</button></div>`;
+  } else if (s === "S-06" || s === "S-07") {
+    content += `<div class="card"><h3 class="card-title">Plans & Per-Company Feature Flags (${s})</h3>
+      <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Company</th><th>Plan</th><th>Wellness</th><th>Challenges</th><th>Awards</th></tr></thead>
+      <tbody>${state.companies.map((c,i) => `<tr><td>${c.name}</td><td>${c.plan}</td>
+        <td><input type="checkbox" ${c.features.wellness?'checked':''} ${dis} onchange="state.companies[${i}].features.wellness=this.checked;render()"/></td>
+        <td><input type="checkbox" ${c.features.challenges?'checked':''} ${dis} onchange="state.companies[${i}].features.challenges=this.checked;render()"/></td>
+        <td><input type="checkbox" ${c.features.awards?'checked':''} ${dis} onchange="state.companies[${i}].features.awards=this.checked;render()"/></td></tr>`).join("")}</tbody></table></div></div>`;
+  } else if (s === "S-08") {
+    content += `<div class="card"><h3 class="card-title">Global Wellness & Award Templates (S-08)</h3>
+      <div class="sec-text" style="margin-top:8px">Default Goals: 6,000 steps &middot; 7h sleep &middot; 2,500 ml water &middot; 100 kcal workout &middot; Configurable meal windows</div>
+      <div class="sec-text" style="margin-top:6px">Challenge Template: 14-Day Holistic Wellness Challenge (Silver / Gold / Diamond tiers)</div></div>`;
+  } else if (s === "S-09") {
+    content += `<div class="card"><h3 class="card-title">Platform Audit Logs (S-09)</h3>
+      <div class="table-wrap" style="margin-top:10px"><table><thead><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Target</th></tr></thead>
+      <tbody><tr><td class="mono">2026-12-20 17:02</td><td>SUPER_ADMIN</td><td>COMPANY_STATUS_CHANGED</td><td>Delta Bio Labs &rarr; SUSPENDED</td></tr>
+      <tr><td class="mono">2026-12-20 16:45</td><td>SUPER_ADMIN</td><td>COMPANY_ONBOARDED</td><td>Vertex Logistics Ltd</td></tr></tbody></table></div></div>`;
+  }
+
+  return `<div class="web-frame vp-${state.viewport}">
+    <div class="web-shell">
+      <div class="web-sidebar">
+        <div style="font-weight:700;padding:6px 10px;color:var(--admin)">Platform Super Admin</div>
+        ${screens.map(([id, label]) => `<button class="nav-item admin-nav ${s===id?'active':''}" onclick="state.adminScreen='${id}';render()">${id}: ${label}</button>`).join("")}
+      </div>
+      <div class="web-main">
+        <div class="web-topbar admin-bar">
+          <div><strong>Super Admin Portal (Isolated App)</strong> <span class="badge b-auto">SUPER_ADMIN</span></div>
+          <div>${["desktop","tablet","mobile"].map(vp => `<button class="btn btn-sm" onclick="state.viewport='${vp}';render()">${vp}</button>`).join(" ")}</div>
+        </div>
+        <div class="web-content">${content}</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function render() {
+  const noteMap = {
+    mobile: "Employee Mobile App (Flutter §7.A — 12 Screens) &middot; Mirroring Reference Pages 9–10 with Auto-Measured vs Manual Entry badges & live 14-day challenge.",
+    employee: "Employee React Portal (§7.B — 8 Modules) &middot; Responsive Desktop/Tablet/Mobile Web &middot; Editing Wellness Goals in E-05 updates App 1 live.",
+    superadmin: "Super Admin Portal (§7.C — 9 Screens) &middot; Separate React app with isolated Executive Slate theme and strict SUPER_ADMIN boundary."
+  };
+  document.getElementById("stageNote").innerHTML = `<span>${noteMap[state.app]}</span><span class="muted">Zero AI gradients &middot; Zero glassmorphism &middot; Local HTML prototype</span>`;
+  document.getElementById("appMount").innerHTML =
+    state.app === "mobile" ? renderMobile() : state.app === "employee" ? renderEmployeePortal() : renderSuperAdmin();
+}
+render();
+</script>
+</body>
+</html>

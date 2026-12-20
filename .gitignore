@@ -1,0 +1,50 @@
+﻿# Secrets / local config
+.env
+.env.*
+!.env.example
+
+# Spec Kit / local planning files
+.agents/
+.specify/
+specs/
+constitution.md
+docs/brief.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node / React
+node_modules/
+dist/
+build/
+.vite/
+
+# Flutter / Android
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+mobile/build/
+mobile/android/.gradle/
+*.apk
+*.aab
+key.properties
+*.keystore
+*.jks
+
+# Uploads / local data
+uploads/
+*.db
+*.sqlite3
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
