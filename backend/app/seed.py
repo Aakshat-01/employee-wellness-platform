@@ -113,9 +113,13 @@ def seed_all(db: Session) -> dict:
     _get_or_create_plan(db, "ENTERPRISE", "Enterprise Plan", 5000, {"attendance": True, "leave": True, "permissions": True, "wellness": True, "challenges": True, "awards": True, "health_connect": True})
 
     # Super Admin (LOCAL/DEMO ONLY)
+    legacy_sa = db.scalar(select(User).where(User.email == "superadmin@wellness-platform.local"))
+    if legacy_sa:
+        legacy_sa.email = "superadmin@wellnessplatform.com"
+        db.flush()
     _get_or_create_user(
         db,
-        email="superadmin@wellness-platform.local",
+        email="superadmin@wellnessplatform.com",
         password="DemoSuper#2026",
         full_name="Platform Super Admin",
         role=UserRole.SUPER_ADMIN,
