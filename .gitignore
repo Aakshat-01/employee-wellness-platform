@@ -21,6 +21,7 @@ build/
 mobile/.dart_tool/
 mobile/build/
 mobile/.flutter-plugins*
+mobile/android/.gradle/
 *.apk
 *.aab
 *.jks

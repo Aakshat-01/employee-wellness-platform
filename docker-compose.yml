@@ -1,0 +1,55 @@
+# Deployment reference Compose stack (verified at deploy time; no local Docker daemon required)
+services:
+  backend:
+    build:
+      context: ./backend
+    env_file:
+      - ./backend/.env
+    environment:
+      PORT: "8000"
+    ports:
+      - "8000:8000"
+    volumes:
+      - backend_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  employee-portal:
+    build:
+      context: ./employee-portal
+      args:
+        VITE_API_BASE_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+  super-admin-portal:
+    build:
+      context: ./super-admin-portal
+      args:
+        VITE_API_BASE_URL: ${PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "5174:80"
+    depends_on:
+      - backend
+
+  # Enable with: docker compose --profile https up -d
+  caddy:
+    image: caddy:2.8-alpine
+    profiles: ["https"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    command: caddy reverse-proxy --from ${APP_DOMAIN:-localhost} --to backend:8000
+
+volumes:
+  backend_uploads:
+  caddy_data:
+  caddy_config:
