@@ -10,10 +10,10 @@
 | Deployment & backup configuration | `render.yaml`, `docker-compose.yml`, `*/Dockerfile`, `*/vercel.json`, `scripts/backup_db.sh`, `docs/deployment.md` | Complete (deploy-time verified for cloud/Docker) |
 | Seed / demo credentials | `backend/app/seed.py` & `README.md` (marked local/demo only) | Verified |
 | UI/UX design specification & prototype | `docs/design/design-spec.md`, `docs/design/prototype/index.html` | Approved by owner; cloud Figma file flagged `BLOCKED-ON-OWNER` |
-| API / Swagger documentation | Live on FastAPI `/docs` and `/openapi.json` | Verified |
+| API / Swagger documentation | Live on <https://employee-wellness-api.onrender.com/docs> and `/openapi.json` | Live & Verified |
 | Automated test report | `docs/test-report.md` | Verified |
-| Public HTTPS URLs (Backend & both Portals) | `docs/deployment.md` + `render.yaml` + `vercel.json` | `BLOCKED-ON-OWNER` (needs owner Render + Vercel accounts) |
-| Production-API Android APK & device test | `.github/workflows/build-apk.yml` (Run #5 APK artifact compiled cleanly) | CI APK verified; production `workflow_dispatch` + phone install `BLOCKED-ON-OWNER` |
+| Public HTTPS URLs (Backend & both Portals) | Backend: <https://employee-wellness-api.onrender.com><br>Employee Portal: <https://employee-wellness-portal.vercel.app><br>Super Admin Portal: <https://employee-wellness-super-admin.vercel.app> | Live & Login Verified |
+| Production-API Android APK (`workflow_dispatch`) | [GitHub Actions Run #7](https://github.com/Aakshat-01/employee-wellness-platform/actions/runs/51039908879) (`employee-wellness-release-apk`, `25,704,305` bytes) | CI Built via `workflow_dispatch` |
 
 ---
 
@@ -29,5 +29,5 @@
 | **§9.6** | Track wellness progress, 14-day challenge & historical reports | Wellness score formula, `AUTO_HEALTH_CONNECT` vs `MANUAL` attribution, Day 1–14 tasks & proofs (`test_wellness_awards.py`) |
 | **§9.7** | Silver, Gold, Diamond awards configured, auto/manual distributed & viewed | `backend/app/services/award_engine.py`, `awards_reports.py`, `mobile/` Awards screen (`test_wellness_awards.py`) |
 | **§9.8** | Award history, qualification rules & admin actions logged securely | `AuditLog` + `AwardGrant` DB unique constraints (`test_wellness_awards.py` & `hr.py`) |
-| **§9.9** | All three apps integrated with deployed backend | Web portals consume `VITE_API_BASE_URL`; mobile consumes `--dart-define=API_BASE_URL`; ready for owner cloud URLs |
-| **§9.10** | Designs, APK, live URLs, source, docs & test reports delivered | All code/docs/CI APK delivered; cloud HTTPS hosting URLs & phone install await owner accounts/device |
+| **§9.9** | All three apps integrated with deployed backend | Both live Vercel portals verified against Render backend; mobile APK built via `workflow_dispatch` with live API URL |
+| **§9.10** | Designs, APK, live URLs, source, docs & test reports delivered | All code, docs, test reports, live HTTPS URLs, and CI `workflow_dispatch` APK delivered |

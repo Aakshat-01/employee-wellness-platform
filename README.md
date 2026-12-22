@@ -6,15 +6,15 @@ Multi-tenant Employee Management & Wellness Platform consisting of a Python **Fa
 
 ## Live Deployment & Verification Links
 
-> **Honest Status Notice**: Local verification against Neon PostgreSQL (migrations, seeding, `pytest`), both React production builds, and GitHub Actions CI APK compilation (`Run #5`) are verified and passing. Public cloud URLs on Render and Vercel are marked **Awaiting Owner Cloud Provisioning** because no hosting account tokens/CLIs exist in this environment (see [docs/deployment.md](docs/deployment.md)).
+> **Deployment Status**: All three web/API services are deployed live on HTTPS (Render + Neon PostgreSQL + Vercel), seeded demo logins are active, and the production-configured Android release APK has been built via GitHub Actions `workflow_dispatch` (**Run #7**). Note: Render free-tier instances sleep after inactivity (~15–30s cold start on first request).
 
 | Component | Status | URL / Artifact |
 | :--- | :--- | :--- |
-| **Backend API & Swagger (`/docs`, `/health`)** | Ready (`render.yaml`, `backend/Dockerfile`) | *Pending Render/Railway deploy — run Blueprint on [render.yaml](render.yaml)* |
-| **Employee React Portal** | Built cleanly (`vite build`) | *Pending Vercel/Netlify deploy (`employee-portal/`)* |
-| **Super Admin React Portal** | Built cleanly (`vite build`) | *Pending Vercel/Netlify deploy (`super-admin-portal/`)* |
-| **Android Release APK (CI Build)** | Built cleanly in CI Run #5 | [GitHub Actions Run #5](https://github.com/Aakshat-01/employee-wellness-platform/actions/runs/50832400382) (`employee-wellness-release-apk`, 25.7 MB) |
-| **Production-Configured Release APK** | Awaiting public `api_base_url` | Trigger `.github/workflows/build-apk.yml` via `workflow_dispatch` with `api_base_url` |
+| **Backend API (`/health`)** | Live (Render Free Tier + Neon) | <https://employee-wellness-api.onrender.com> |
+| **Swagger / OpenAPI (`/docs`)** | Live | <https://employee-wellness-api.onrender.com/docs> |
+| **Employee React Portal** | Live (Vercel) | <https://employee-wellness-portal.vercel.app> |
+| **Super Admin React Portal** | Live (Vercel, Isolated) | <https://employee-wellness-super-admin.vercel.app> |
+| **Android Release APK (`workflow_dispatch`)** | Built in CI Run #7 | [GitHub Actions Run #7](https://github.com/Aakshat-01/employee-wellness-platform/actions/runs/51039908879) (`employee-wellness-release-apk`, 25.7 MB) |
 | **UI/UX Design Spec & Clickable Prototype** | Approved (`docs/design/`) | [docs/design/prototype/index.html](docs/design/prototype/index.html) & [docs/design/design-spec.md](docs/design/design-spec.md) |
 
 ---
@@ -111,17 +111,17 @@ npm run build    # Production bundle -> dist/
 ```
 
 ### 4. Mobile App APK Download & Build (`mobile/`)
-The Android release APK is built in GitHub Actions (`.github/workflows/build-apk.yml`):
-1. Open **Actions -> Build Flutter Release APK** in GitHub.
-2. Click **Run workflow** -> select `main` -> set `api_base_url` to your deployed backend HTTPS URL (no trailing `/api/v1`).
-3. Download artifact **`employee-wellness-release-apk`** (`app-release.apk`) and install on Android 8.0+ (`adb install -r app-release.apk`).
+Download the production-configured Android APK built against `https://employee-wellness-api.onrender.com`:
+1. Open [GitHub Actions Run #7 (`workflow_dispatch`)](https://github.com/Aakshat-01/employee-wellness-platform/actions/runs/51039908879).
+2. Download the **`employee-wellness-release-apk`** artifact (`app-release.apk`, 25,704,305 bytes) and install on Android 8.0+ (`adb install -r app-release.apk`).
+3. To rebuild for a different backend URL, trigger **Actions -> Build Flutter Release APK -> Run workflow** with `api_base_url` set (no trailing `/api/v1`).
 
 *(Optional local build if Flutter stable + Java 17 + Android SDK 36 are installed:)*
 ```bash
 cd mobile
 flutter pub get
 flutter test
-flutter build apk --release --dart-define=API_BASE_URL=https://your-api-domain.com
+flutter build apk --release --dart-define=API_BASE_URL=https://employee-wellness-api.onrender.com
 ```
 
 ---

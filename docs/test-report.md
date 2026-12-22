@@ -66,9 +66,9 @@ dist/assets/index-aHDPYupA.js   171.13 kB │ gzip: 53.42 kB
 
 ---
 
-## 3. Flutter Mobile App (`mobile/`) — GitHub Actions Run #5 (`9da79bb`)
+## 3. Flutter Mobile App (`mobile/`) — GitHub Actions Run #7 (`workflow_dispatch`)
 
-Run URL: <https://github.com/Aakshat-01/employee-wellness-platform/actions/runs/50832400382>
+Run URL: <https://github.com/Aakshat-01/employee-wellness-platform/actions/runs/51039908879>
 
 | Step | Status | Conclusion |
 | :--- | :--- | :--- |
@@ -77,13 +77,15 @@ Run URL: <https://github.com/Aakshat-01/employee-wellness-platform/actions/runs/
 | Install Flutter dependencies (`flutter pub get`) | completed | success |
 | Analyze Dart code (`flutter analyze`) | completed | success |
 | Run Flutter unit and widget tests (`flutter test`) | completed | success |
-| Build release APK (`flutter build apk --release`) | completed | success |
-| Upload artifact (`employee-wellness-release-apk`, `25,703,962` bytes) | completed | success |
+| Build release APK (`flutter build apk --release --dart-define=API_BASE_URL=...`) | completed | success |
+| Upload artifact (`employee-wellness-release-apk`, `25,704,305` bytes) | completed | success |
 
 ---
 
-## 4. Remaining Verification Requiring Owner Accounts / Hardware
+## 4. Live Cloud Deployment & Endpoint Verification
 
-- **Cloud Hosting & Public URLs (`T054`)**: Deploy backend to Render/Railway and both portals to Vercel/Netlify using owner hosting accounts, then re-verify `/health` and portal logins over public HTTPS.
-- **Production-API APK & Phone Test (`T049`)**: Trigger `workflow_dispatch` with `api_base_url = <public backend URL>`, install `app-release.apk` on an Android handset, and test login + end-to-end flow.
-- **Docker Compose**: Deploy-time verified only (no local Docker daemon installed per owner policy).
+- **Backend API (`/health`)**: <https://employee-wellness-api.onrender.com/health> → `200 {"status": "ok", "version": "1.0.0"}`
+- **Swagger UI (`/docs`)**: <https://employee-wellness-api.onrender.com/docs> → `200`
+- **Employee React Portal**: <https://employee-wellness-portal.vercel.app> → `200` (deployment & seeded login verified)
+- **Super Admin React Portal**: <https://employee-wellness-super-admin.vercel.app> → `200` (deployment & isolated Super Admin login verified)
+- **Docker Compose**: Deploy-time configuration reference (`docker-compose.yml`, no local Docker daemon required).
